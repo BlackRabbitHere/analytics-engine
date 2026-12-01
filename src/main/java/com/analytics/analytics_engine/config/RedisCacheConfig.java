@@ -1,5 +1,6 @@
 package com.analytics.analytics_engine.config;
 
+import com.analytics.analytics_engine.dto.AnalyticsOverviewDTO;
 import com.analytics.analytics_engine.dto.ProductResponseDTO;
 import com.analytics.analytics_engine.dto.UserActivitySummaryDTO;
 
@@ -80,5 +81,37 @@ public class RedisCacheConfig {
                 cacheConfig
         );
 
+    }
+
+    @Bean
+    RedisCacheManagerBuilderCustomizer overviewSummaryCacheCustomizer(
+            JsonMapper jsonMapper) {
+
+        // Converts DTO objects to JSON and back
+        var serializer = new JacksonJsonRedisSerializer<>(
+                jsonMapper,
+                AnalyticsOverviewDTO.class
+        );
+
+        // Defines how Redis should cache the data
+        var cacheConfig = RedisCacheConfiguration.defaultCacheConfig()
+
+                // Expire cached entries after 60 seconds
+                .entryTtl(Duration.ofSeconds(60))
+
+                // Do not allow null values in this cache
+                .disableCachingNullValues()
+
+                // Store cache values using JSON serialization
+                .serializeValuesWith(
+                        RedisSerializationContext.SerializationPair
+                                .fromSerializer(serializer)
+                );
+
+        // Apply this configuration to activity-summary
+        return builder -> builder.withCacheConfiguration(
+                "activity-overview",
+                cacheConfig
+        );
     }
 }

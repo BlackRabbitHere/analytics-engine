@@ -1,5 +1,6 @@
 package com.analytics.analytics_engine.controller;
 
+import com.analytics.analytics_engine.dto.AnalyticsOverviewDTO;
 import com.analytics.analytics_engine.dto.UserActivitySummaryDTO;
 import com.analytics.analytics_engine.service.UserActivityQueryService;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -25,5 +26,12 @@ public class AnalyticsController {
             @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return service.getSummary(userId, from, to);
+    }
+
+    @GetMapping("/api/analytics/overview")
+    public AnalyticsOverviewDTO getOverview(
+            @RequestParam("from") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam("to") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return service.getOverview(from, to);
     }
 }

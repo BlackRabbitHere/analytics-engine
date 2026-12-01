@@ -28,4 +28,19 @@ public interface UserActivityRepository extends JpaRepository<UserActivity, Stri
             @Param("userId") long userId,
             @Param("fromTime") Instant fromTime,
             @Param("toTime") Instant toTime);
+
+
+
+    @Query("""
+    select a.eventType as eventType, count(a) as eventCount
+    from UserActivity a
+    where a.occurredAt >= :fromTime
+      and a.occurredAt < :toTime
+      and a.eventType in :eventTypes
+    group by a.eventType
+    """)
+    List<EventCount> countOverviewEvents(
+            @Param("fromTime") Instant fromTime,
+            @Param("toTime") Instant toTime,
+            @Param("eventTypes") List<EventType> eventTypes);
 }
